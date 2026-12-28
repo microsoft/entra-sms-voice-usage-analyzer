@@ -174,15 +174,19 @@ Describe 'SMS/Voice policy scanner' {
         $result.Text | Should Not Match 'No enabled SMS/Voice targets detected|no action required'
     }
 
-    It 'reports the current retirement date, opt-out limit, and working guide URL' {
+    It 'reports both retirement cohorts, the opt-out limit, and working guide URL' {
         $smsPolicy = [PSCustomObject]@{
             State = 'enabled'
             IncludeTargets = @([PSCustomObject]@{ TargetType = 'group'; Id = 'all_users' })
         }
         $result = Invoke-ScannerFixture $authPolicy $smsPolicy $disabledPolicy
-        $result.Text | Should Match 'Feb 1, 2027: Microsoft-provided SMS/Voice delivery retires'
+        $result.Text | Should Match 'Feb 1, 2027: Microsoft-provided SMS/Voice delivery retires for users other than Global Administrators and external users'
+        $result.Text | Should Match 'Internal guests remain in this February cohort'
+        $result.Text | Should Match 'Jul 1, 2027: Retirement applies to Global Administrators and external users \(not internal guests\)'
+        $result.Text | Should Match 'does not classify users into cohorts'
+        $result.Text | Should Match 'does not support SMS single-factor sign-in'
         $result.Text | Should Match 'temporary opt-out'
-        $result.Text | Should Match 'no opt-out from retirement enforcement'
+        $result.Text | Should Match 'No opt-out from retirement enforcement on the applicable cohort date'
         $result.Text | Should Match 'must register a passkey at sign-in'
         $result.Text | Should Match 'https://aka.ms/passkeydeploymentguide'
         $result.Text | Should Not Match 'Jan 28|passkey-deployment-guide|before Sep 1'
@@ -192,6 +196,10 @@ Describe 'SMS/Voice policy scanner' {
         $readmePath = Join-Path (Split-Path $PSScriptRoot -Parent) 'README.md'
         $readme = Get-Content -Path $readmePath -Raw
         $readme | Should Match 'Feb 1, 2027'
+        $readme | Should Match 'Jul 1, 2027'
+        $readme | Should Match 'internal guest users remain in scope'
+        $readme | Should Match 'does not support SMS single-factor sign-in'
+        $readme | Should Not Match 'fully retired|By Feb 1, 2027, migrate users'
         $readme | Should Match 'https://aka.ms/passkeydeploymentguide'
         $readme | Should Match 'optOutSettings.passkeyDynamicMigration'
         $readme | Should Not Match 'Jan 28|January 28|passkey-deployment-guide|No change for users already'
