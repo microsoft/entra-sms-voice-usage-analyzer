@@ -130,8 +130,11 @@ if ($hasTargets -or -not $migrationComplete -or -not $policyStatesKnown) {
     Write-Host "  Public cloud retirement guidance (not a verification of tenant rollout or provider configuration):"
     Write-Host "  From Sep 1, 2026: SMS/Voice-enabled users in AMP or legacy MFA are auto-enabled for passkeys and nudged after MFA." -ForegroundColor Yellow
     Write-Host "  A temporary opt-out can delay automatic passkey and registration campaign enablement until Feb 1, 2027." -ForegroundColor Yellow
-    Write-Host "  Feb 1, 2027: Microsoft-provided SMS/Voice delivery retires. There is no opt-out from retirement enforcement." -ForegroundColor Red
-    Write-Host "  Users with only SMS/Voice available for MFA must register a passkey at sign-in unless migrated to a customer-managed provider." -ForegroundColor Yellow
+    Write-Host "  Feb 1, 2027: Microsoft-provided SMS/Voice delivery retires for users other than Global Administrators and external users. Internal guests remain in this February cohort." -ForegroundColor Red
+    Write-Host "  Jul 1, 2027: Retirement applies to Global Administrators and external users (not internal guests)." -ForegroundColor Red
+    Write-Host "  No opt-out from retirement enforcement on the applicable cohort date; this scanner does not classify users into cohorts." -ForegroundColor Yellow
+    Write-Host "  After the applicable date, users with only SMS/Voice available for MFA must register a passkey at sign-in unless migrated to a customer-managed provider." -ForegroundColor Yellow
+    Write-Host "  Customer-managed telephony does not support SMS single-factor sign-in; migrate those users to another supported method." -ForegroundColor Yellow
     Write-Host "  Guide: https://aka.ms/passkeydeploymentguide" -ForegroundColor Cyan
     Write-Host "  Retirement and opt-out: https://learn.microsoft.com/entra/identity/authentication/concept-sms-voice-retirement" -ForegroundColor Cyan
 }
